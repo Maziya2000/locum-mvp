@@ -1,0 +1,132 @@
+// use prisma-8
+
+enum Role {
+  PROFESSIONAL
+  PROVIDER
+  ADMIN
+}
+
+enum Council {
+  HPCSA
+  SANC
+  SAPC
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum TimeSlot {
+  AM
+  PM
+  FULL_DAY
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id        String   @id @onCreate(uuid())
+  authId    String   @unique
+  email     String   @unique
+  role      Role
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  professional ProfessionalProfile?
+  provider     ProviderProfile?
+  adminLogs    VerificationLog[] @relation("AdminLogs")
+}
+
+model ProfessionalProfile {
+  id                String             @id @onCreate(uuid())
+  userId            String             @unique
+  user              User               @relation(fields: [userId], references: [id])
+  fullName          String
+  phone             String
+  profession        String
+  council           Council
+  registrationNo    String             @unique
+  regCategory       String
+  documentUrl       String
+  qualification     String
+  yearsExperience   Int
+  specialisations   String?
+  suburb            String
+  city              String
+  travelRadiusKm    Int?
+  hourlyRateZar     Int
+  flexibleRate      Boolean            @default(false)
+  bio               String?
+  status            VerificationStatus @default(PENDING)
+  verifiedAt        DateTime?
+  expiresAt         DateTime?
+  createdAt         DateTime           @onCreate(now())
+  updatedAt         DateTime           @onCreate(now()) @onUpdate(now())
+
+  availability      Availability[]
+  bookings          Booking[]
+  verificationLogs  VerificationLog[] @relation("ProfessionalVerificationLogs")
+}
+
+model ProviderProfile {
+  id              String   @id @onCreate(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  practiceName    String
+  practiceType    String
+  contactName     String
+  contactRole     String
+  phone           String
+  practiceNumber  String?
+  suburb          String
+  city            String
+  createdAt       DateTime @onCreate(now())
+  updatedAt       DateTime @onCreate(now()) @onUpdate(now())
+
+  bookings        Booking[]
+}
+
+model Availability {
+  id                String          @id @onCreate(uuid())
+  professionalId    String
+  professional      ProfessionalProfile @relation(fields: [professionalId], references: [id])
+  date              DateString
+  timeSlot          TimeSlot
+  createdAt         DateTime        @onCreate(now())
+
+  @@unique([professionalId, date, timeSlot])
+}
+
+model Booking {
+  id                String        @id @onCreate(uuid())
+  professionalId    String
+  professional      ProfessionalProfile @relation(fields: [professionalId], references: [id])
+  providerId        String
+  provider          ProviderProfile @relation(fields: [providerId], references: [id])
+  date              DateString
+  timeSlot          TimeSlot
+  status            BookingStatus @default(REQUESTED)
+  notes             String?
+  createdAt         DateTime      @onCreate(now())
+  updatedAt         DateTime      @onCreate(now()) @onUpdate(now())
+}
+
+model VerificationLog {
+  id                String        @id @onCreate(uuid())
+  professionalId    String
+  professional      ProfessionalProfile @relation("ProfessionalVerificationLogs", fields: [professionalId], references: [id])
+  adminId           String
+  admin             User          @relation("AdminLogs", fields: [adminId], references: [id])
+  action            String
+  notes             String?
+  timestamp         DateTime      @onCreate(now())
+}

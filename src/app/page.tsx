@@ -1,69 +1,119 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+export default function RegisterForm({ action }: { action: (formData: FormData) => void }) {
+  const [profession, setProfession] = useState("");
+
+  // Reusable input styling for consistency
+  const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
+  const labelClass = "block text-sm font-semibold text-slate-700 mb-1.5";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <form action={action} className="space-y-8">
+      {/* Section 1: Personal Details */}
+      <div>
+        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">1. Personal Details</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className={labelClass}>Full Name</label>
+            <input required name="fullName" type="text" className={inputClass} placeholder="Thandeka Mokoena" />
+          </div>
+          <div>
+            <label className={labelClass}>Email Address</label>
+            <input required name="email" type="email" className={inputClass} placeholder="thandeka@example.com" />
+          </div>
+          <div>
+            <label className={labelClass}>Phone Number</label>
+            <input required name="phone" type="tel" className={inputClass} placeholder="082 123 4567" />
+          </div>
+          <div>
+            <label className={labelClass}>Highest Qualification</label>
+            <input required name="qualification" type="text" className={inputClass} placeholder="BSc Occupational Therapy" />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      {/* Section 2: Professional Details */}
+      <div>
+        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">2. Professional Registration</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className={labelClass}>Profession</label>
+            <select 
+              required name="profession" className={inputClass}
+              onChange={(e) => setProfession(e.target.value)}
+              value={profession}
+            >
+              <option value="">Select profession...</option>
+              <option value="Occupational Therapist">Occupational Therapist</option>
+              <option value="Physiotherapist">Physiotherapist</option>
+              <option value="Speech Therapist">Speech Therapist</option>
+              <option value="Registered Nurse">Registered Nurse</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Oral Hygienist">Oral Hygienist</option>
+              <option value="Other">Other (Please specify)</option>
+            </select>
+            {profession === "Other" && (
+              <input required name="customProfession" type="text" className={`${inputClass} mt-2`} placeholder="Type your profession..." />
+            )}
+          </div>
+          <div>
+            <label className={labelClass}>Council</label>
+            <select required name="council" className={inputClass}>
+              <option value="HPCSA">HPCSA</option>
+              <option value="SANC">SANC</option>
+              <option value="SAPC">SAPC</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelClass}>Registration Number</label>
+            <input required name="registrationNo" type="text" className={inputClass} placeholder="OT12345" />
+          </div>
+          <div>
+            <label className={labelClass}>Registration Category</label>
+            <input required name="regCategory" type="text" className={inputClass} placeholder="Independent Practice" />
+          </div>
+          <div>
+            <label className={labelClass}>Years of Experience</label>
+            <input required name="yearsExperience" type="number" min="0" className={inputClass} placeholder="2" />
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Section 3: Rates & Location */}
+      <div>
+        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">3. Rates & Location</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className={labelClass}>Hourly Rate (ZAR)</label>
+            <input required name="hourlyRateZar" type="number" min="0" className={inputClass} placeholder="450" />
+            
+            <label className="flex items-center mt-3 space-x-2 cursor-pointer">
+              <input type="checkbox" name="flexibleRate" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span className="text-sm text-slate-600">Open to rate negotiation</span>
+            </label>
+          </div>
+          <div>
+            <label className={labelClass}>Suburb</label>
+            <input required name="suburb" type="text" className={inputClass} placeholder="Rosebank" />
+          </div>
+          <div>
+            <label className={labelClass}>City</label>
+            <input required name="city" type="text" className={inputClass} placeholder="Johannesburg" />
+          </div>
+        </div>
+      </div>
+
+      {/* Submit Button */}
+      <div className="pt-6 border-t border-slate-200">
+        <button 
+          type="submit" 
+          className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all cursor-pointer"
+        >
+          Submit Profile for Verification
+        </button>
+      </div>
+    </form>
   );
 }
