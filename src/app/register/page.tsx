@@ -74,7 +74,8 @@ export default async function RegisterPage() {
       flexibleRate: flexibleRate,
     });
 
-    redirect("/admin");
+    // FIX: Redirect to the new success page with the green tick!
+    redirect("/register-success");
   }
 
   return (
