@@ -17,14 +17,14 @@ export default async function ProfessionalDashboard({ params }: { params: Promis
     notFound();
   }
 
-  // 2. Fetch their bookings (and the provider details)
+  // 2. Fetch their bookings
   const bookings = await db.orm.public.Booking
-    .where({ professionalId: professional.id })
+    .where({ professionalId: resolvedParams.id })
     .all() as any;
     
   const providers = await db.orm.public.ProviderProfile.all() as any;
 
-  // Link the provider data to the booking manually (Prisma 8 workaround)
+  // Link the provider data to the booking manually
   const populatedBookings = bookings.map((booking: any) => {
     const provider = providers.find((p: any) => p.id === booking.providerId);
     return { ...booking, provider };
@@ -43,7 +43,8 @@ export default async function ProfessionalDashboard({ params }: { params: Promis
       .where({ id: bookingId })
       .update({ status: newStatus });
       
-    revalidatePath(`/professional/${professional.id}`);
+    // FIX: Use resolvedParams.id instead of professional.id
+    revalidatePath(`/professional/${resolvedParams.id}`);
   }
 
   return (

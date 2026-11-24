@@ -48,9 +48,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
 
     // Create the actual booking request
     await db.orm.public.Booking.create({
-      professionalId: professional.id,
+      professionalId: professional!.id, // FIX: Added !
       providerId: providerProfile.id,
-      date: new Date(date),
+      date: date, // FIX: Removed new Date()
       timeSlot: timeSlot,
       status: "REQUESTED",
       notes: "Please contact me to confirm details.",
