@@ -63,7 +63,10 @@ export default async function AdminBookingsPage() {
                       {new Date(booking.createdAt).toLocaleDateString()}
                     </td>
                     <td className="p-4">
-                      <p className="font-semibold text-slate-900">{booking.professional?.fullName || "Unknown"}</p>
+                      {/* THIS IS THE UPDATED PART: Link to professional dashboard */}
+                      <Link href={`/professional/${booking.professionalId}`} className="font-semibold text-blue-600 hover:underline">
+                        {booking.professional?.fullName || "Unknown"}
+                      </Link>
                       <p className="text-sm text-slate-500">{booking.professional?.profession || ""}</p>
                     </td>
                     <td className="p-4">
@@ -76,7 +79,12 @@ export default async function AdminBookingsPage() {
                       <p>{booking.timeSlot.replace("_", " ")}</p>
                     </td>
                     <td className="p-4">
-                      <span className="bg-yellow-100 text-yellow-800 text-xs font-bold px-2.5 py-1 rounded-full">
+                      {/* Dynamic badge colors based on status */}
+                      <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                        booking.status === "REQUESTED" ? "bg-yellow-100 text-yellow-800" :
+                        booking.status === "ACCEPTED" ? "bg-green-100 text-green-800" :
+                        "bg-red-100 text-red-800"
+                      }`}>
                         {booking.status}
                       </span>
                     </td>

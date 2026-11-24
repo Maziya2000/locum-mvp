@@ -1,6 +1,13 @@
 import { db } from "@/prisma/db";
 import { redirect } from "next/navigation";
 import RegisterForm from "./RegisterForm";
+import { createClient } from "@supabase/supabase-js";
+
+// Initialize Supabase Admin Client to handle the file upload
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 export default async function RegisterPage() {
   async function registerProfessional(formData: FormData) {
@@ -17,6 +24,33 @@ export default async function RegisterPage() {
 
     const flexibleRate = formData.get("flexibleRate") === "on";
 
+    // --- Handle the File Upload to Supabase ---
+    const file = formData.get("certificate") as File;
+    let documentUrl = "https://example.com/cert.pdf"; // Fallback
+
+    if (file && file.size > 0) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      
+      // Upload the file to the 'certificates' bucket
+      const { error } = await supabaseAdmin.storage
+        .from('certificates')
+        .upload(fileName, file);
+
+      if (error) {
+        console.error("Upload Error:", error);
+        throw new Error("Failed to upload certificate. Please try again.");
+      }
+
+      // Get the public URL of the uploaded file
+      const { data: publicUrlData } = supabaseAdmin.storage
+        .from('certificates')
+        .getPublicUrl(fileName);
+        
+      documentUrl = publicUrlData.publicUrl;
+    }
+    // ------------------------------------------
+
     const user = await db.orm.public.User.create({
       email: email,
       authId: crypto.randomUUID(),
@@ -31,7 +65,7 @@ export default async function RegisterPage() {
       council: formData.get("council") as any,
       registrationNo: formData.get("registrationNo") as string,
       regCategory: formData.get("regCategory") as string,
-      documentUrl: "https://example.com/cert.pdf",
+      documentUrl: documentUrl, // <-- The real Supabase URL is saved here!
       qualification: formData.get("qualification") as string,
       yearsExperience: parseInt(formData.get("yearsExperience") as string),
       suburb: formData.get("suburb") as string,
