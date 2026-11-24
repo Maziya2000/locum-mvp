@@ -31,7 +31,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
             <input required name="qualification" type="text" className={inputClass} placeholder="BSc Occupational Therapy" />
           </div>
           
-          {/* NEW: Certificate Upload Field */}
+          {/* THIS IS THE UPLOAD BOX */}
           <div className="md:col-span-2">
             <label className={labelClass}>Upload HPCSA/SANC Certificate (PDF or Image)</label>
             <input 
