@@ -18,12 +18,14 @@ export default function RegisterSuccessPage() {
           Thank you for joining the network. Your profile and certificate have been received and are currently pending review by our admin team.
         </p>
 
+        {/* Changed the destination to the Homepage and updated text */}
         <Link 
-          href="/directory" 
+          href="/" 
           className="bg-slate-900 text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-800 transition-colors w-full block"
         >
-          Return to Directory
+          Return to Homepage
         </Link>
+
       </div>
     </div>
   );
