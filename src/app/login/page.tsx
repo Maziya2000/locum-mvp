@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { useRouter } from "next/navigation";
+import { getRoleAndRedirect } from "./actions"; // We will create this next
 
-// Use createBrowserClient to ensure cookies are saved properly
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: { user }, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -30,8 +30,10 @@ export default function LoginPage() {
     if (error) {
       setError(error.message);
       setLoading(false);
-    } else {
-      router.push("/admin");
+    } else if (user) {
+      // Ask the server where this user belongs
+      const redirectPath = await getRoleAndRedirect(user.email!);
+      router.push(redirectPath);
       router.refresh();
     }
   };
