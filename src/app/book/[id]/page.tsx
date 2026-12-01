@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { sendNewBookingEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,10 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     .where({ id: resolvedParams.id })
     .first();
 
-  if (!professional) {
-    notFound(); 
-  }
+  if (!professional) notFound(); 
 
-  // Check if a Provider is logged in
+  const availability = await db.orm.public.Availability.where({ professionalId: professional.id }).all() as any;
+
   const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -44,7 +44,6 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     const date = formData.get("date") as string;
     const timeSlot = formData.get("timeSlot") as "AM" | "PM" | "FULL_DAY";
 
-    // If they are logged in, use their real ID. If not, create a guest profile.
     let finalProviderId = providerProfile?.id;
 
     if (!finalProviderId) {
@@ -76,8 +75,22 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       notes: "Please contact me to confirm details.",
     });
 
+    // --- FIXED EMAIL LOGIC ---
+    console.log("--- STARTING EMAIL PROCESS ---");
+    const profUser = await db.orm.public.User.where({ id: professional!.userId }).first();
+    
+    if (profUser && profUser.email) {
+      console.log("Sending email to Professional:", profUser.email);
+      await sendNewBookingEmail(profUser.email, professional!.fullName, practiceName, `${date} (${timeSlot})`);
+      console.log("--- EMAIL SENT ---");
+    } else {
+      console.log("ERROR: Could not find professional's email.");
+    }
+
     redirect("/booking-success");
   }
+
+  const availableDates = Array.from(new Set(availability.map((a: any) => a.date)));
 
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -119,7 +132,16 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               </div>
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">Date Needed</label>
-                <input required name="date" type="date" className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <select required name="date" className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="">Select an available date...</option>
+                  {availableDates.length > 0 ? (
+                    availableDates.map((d: any) => (
+                      <option key={d} value={d}>{new Date(d).toLocaleDateString()}</option>
+                    ))
+                  ) : (
+                    <option value="" disabled>No dates available</option>
+                  )}
+                </select>
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">Time Slot Required</label>
@@ -130,8 +152,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 </select>
               </div>
             </div>
-            <button type="submit" className="w-full mt-6 bg-blue-600 text-white font-bold py-3.5 rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
-              Send Booking Request
+            <button type="submit" className="w-full mt-6 bg-blue-600 text-white font-bold py-3.5 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50" disabled={availableDates.length === 0}>
+              {availableDates.length === 0 ? "Professional has no availability set" : "Send Booking Request"}
             </button>
           </form>
         </div>

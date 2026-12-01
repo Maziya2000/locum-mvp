@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2e52c2a68393bdee3122bca5ff0275ab79f92e366ef5c65b412566321c7423f3'>;
+  StorageHashBase<'5737b19fc780fb5360fe881ccdf9fa7966c6e280abb1b4277635a59db02a7846'>;
 export type ExecutionHash =
   ExecutionHashBase<'57cc8423b6e18c78f6d0947202391ad0f5e835179562881106cf86e24dabd506'>;
 export type ProfileHash =
@@ -410,6 +410,8 @@ export namespace Models {
     fullName: FieldOutputTypes['public']['ProfessionalProfile']['fullName'];
     hourlyRateZar: FieldOutputTypes['public']['ProfessionalProfile']['hourlyRateZar'];
     id: FieldOutputTypes['public']['ProfessionalProfile']['id'];
+    latitude: FieldOutputTypes['public']['ProfessionalProfile']['latitude'];
+    longitude: FieldOutputTypes['public']['ProfessionalProfile']['longitude'];
     phone: FieldOutputTypes['public']['ProfessionalProfile']['phone'];
     profession: FieldOutputTypes['public']['ProfessionalProfile']['profession'];
     qualification: FieldOutputTypes['public']['ProfessionalProfile']['qualification'];
@@ -435,6 +437,8 @@ export namespace Models {
     contactRole: FieldOutputTypes['public']['ProviderProfile']['contactRole'];
     createdAt: FieldOutputTypes['public']['ProviderProfile']['createdAt'];
     id: FieldOutputTypes['public']['ProviderProfile']['id'];
+    latitude: FieldOutputTypes['public']['ProviderProfile']['latitude'];
+    longitude: FieldOutputTypes['public']['ProviderProfile']['longitude'];
     phone: FieldOutputTypes['public']['ProviderProfile']['phone'];
     practiceName: FieldOutputTypes['public']['ProviderProfile']['practiceName'];
     practiceNumber: FieldOutputTypes['public']['ProviderProfile']['practiceNumber'];
@@ -735,6 +739,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly latitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly longitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly phone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -872,6 +888,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly latitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly longitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly phone: {
@@ -1322,6 +1350,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly latitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly longitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly phone: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1441,6 +1477,8 @@ type ContractBase = Omit<
                 readonly fullName: { readonly column: 'fullName' };
                 readonly hourlyRateZar: { readonly column: 'hourlyRateZar' };
                 readonly id: { readonly column: 'id' };
+                readonly latitude: { readonly column: 'latitude' };
+                readonly longitude: { readonly column: 'longitude' };
                 readonly phone: { readonly column: 'phone' };
                 readonly profession: { readonly column: 'profession' };
                 readonly qualification: { readonly column: 'qualification' };
@@ -1482,6 +1520,14 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly latitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly longitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
               readonly phone: {
                 readonly nullable: false;
@@ -1547,6 +1593,8 @@ type ContractBase = Omit<
                 readonly contactRole: { readonly column: 'contactRole' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly latitude: { readonly column: 'latitude' };
+                readonly longitude: { readonly column: 'longitude' };
                 readonly phone: { readonly column: 'phone' };
                 readonly practiceName: { readonly column: 'practiceName' };
                 readonly practiceNumber: { readonly column: 'practiceNumber' };

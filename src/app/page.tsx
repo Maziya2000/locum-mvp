@@ -1,119 +1,74 @@
-"use client";
+import Link from "next/link";
 
-import { useState } from "react";
-
-export default function RegisterForm({ action }: { action: (formData: FormData) => void }) {
-  const [profession, setProfession] = useState("");
-
-  // Reusable input styling for consistency
-  const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
-  const labelClass = "block text-sm font-semibold text-slate-700 mb-1.5";
-
+export default function LandingPage() {
   return (
-    <form action={action} className="space-y-8">
-      {/* Section 1: Personal Details */}
-      <div>
-        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">1. Personal Details</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className={labelClass}>Full Name</label>
-            <input required name="fullName" type="text" className={inputClass} placeholder="Thandeka Mokoena" />
-          </div>
-          <div>
-            <label className={labelClass}>Email Address</label>
-            <input required name="email" type="email" className={inputClass} placeholder="thandeka@example.com" />
-          </div>
-          <div>
-            <label className={labelClass}>Phone Number</label>
-            <input required name="phone" type="tel" className={inputClass} placeholder="082 123 4567" />
-          </div>
-          <div>
-            <label className={labelClass}>Highest Qualification</label>
-            <input required name="qualification" type="text" className={inputClass} placeholder="BSc Occupational Therapy" />
-          </div>
-        </div>
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      
+      {/* Background Image & Overlay */}
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+      >
+        <div className="absolute inset-0 bg-slate-900/65 backdrop-blur-sm"></div>
       </div>
 
-      {/* Section 2: Professional Details */}
-      <div>
-        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">2. Professional Registration</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className={labelClass}>Profession</label>
-            <select 
-              required name="profession" className={inputClass}
-              onChange={(e) => setProfession(e.target.value)}
-              value={profession}
-            >
-              <option value="">Select profession...</option>
-              <option value="Occupational Therapist">Occupational Therapist</option>
-              <option value="Physiotherapist">Physiotherapist</option>
-              <option value="Speech Therapist">Speech Therapist</option>
-              <option value="Registered Nurse">Registered Nurse</option>
-              <option value="Doctor">Doctor</option>
-              <option value="Oral Hygienist">Oral Hygienist</option>
-              <option value="Other">Other (Please specify)</option>
-            </select>
-            {profession === "Other" && (
-              <input required name="customProfession" type="text" className={`${inputClass} mt-2`} placeholder="Type your profession..." />
-            )}
-          </div>
-          <div>
-            <label className={labelClass}>Council</label>
-            <select required name="council" className={inputClass}>
-              <option value="HPCSA">HPCSA</option>
-              <option value="SANC">SANC</option>
-              <option value="SAPC">SAPC</option>
-            </select>
-          </div>
-          <div>
-            <label className={labelClass}>Registration Number</label>
-            <input required name="registrationNo" type="text" className={inputClass} placeholder="OT12345" />
-          </div>
-          <div>
-            <label className={labelClass}>Registration Category</label>
-            <input required name="regCategory" type="text" className={inputClass} placeholder="Independent Practice" />
-          </div>
-          <div>
-            <label className={labelClass}>Years of Experience</label>
-            <input required name="yearsExperience" type="number" min="0" className={inputClass} placeholder="2" />
-          </div>
-        </div>
-      </div>
+      {/* Hero Section */}
+      <main className="flex-grow flex items-center justify-center relative z-10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          
+          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-6 drop-shadow-2xl">
+            Connecting <span className="text-blue-400">Healthcare</span><br className="hidden md:block" /> Professionals
+          </h1>
+          
+          <p className="mt-4 max-w-2xl mx-auto text-xl md:text-2xl text-slate-200 mb-12 drop-shadow-lg">
+            The premium locum marketplace connecting all healthcare professionals with practices across South Africa.
+          </p>
 
-      {/* Section 3: Rates & Location */}
-      <div>
-        <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">3. Rates & Location</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className={labelClass}>Hourly Rate (ZAR)</label>
-            <input required name="hourlyRateZar" type="number" min="0" className={inputClass} placeholder="450" />
+          {/* The Action Buttons */}
+          <div className="flex flex-col items-center justify-center gap-6 mt-12">
             
-            <label className="flex items-center mt-3 space-x-2 cursor-pointer">
-              <input type="checkbox" name="flexibleRate" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-              <span className="text-sm text-slate-600">Open to rate negotiation</span>
-            </label>
-          </div>
-          <div>
-            <label className={labelClass}>Suburb</label>
-            <input required name="suburb" type="text" className={inputClass} placeholder="Rosebank" />
-          </div>
-          <div>
-            <label className={labelClass}>City</label>
-            <input required name="city" type="text" className={inputClass} placeholder="Johannesburg" />
-          </div>
-        </div>
-      </div>
+            <Link 
+              href="/register" 
+              className="group relative flex items-center justify-center w-56 h-56 bg-blue-600 rounded-full shadow-2xl hover:bg-blue-500 hover:scale-105 transition-all duration-300 ease-in-out border-4 border-blue-400/30"
+            >
+              <div className="absolute inset-0 bg-blue-400 rounded-full animate-ping opacity-20 group-hover:opacity-0"></div>
+              <span className="text-white text-2xl font-bold tracking-wide text-center">
+                Register as a<br />Professional
+              </span>
+            </Link>
 
-      {/* Submit Button */}
-      <div className="pt-6 border-t border-slate-200">
-        <button 
-          type="submit" 
-          className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all cursor-pointer"
-        >
-          Submit Profile for Verification
-        </button>
-      </div>
-    </form>
+            <div className="flex flex-col sm:flex-row gap-4 mt-4">
+              <Link 
+                href="/register-provider" 
+                className="bg-slate-900 text-white border border-slate-700 px-8 py-4 rounded-full font-semibold shadow-lg hover:bg-slate-800 transition-all text-lg"
+              >
+                Register a Practice &rarr;
+              </Link>
+              <Link 
+                href="/directory" 
+                className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-4 rounded-full font-semibold shadow-lg hover:bg-white/20 transition-all text-lg"
+              >
+                Find a Professional
+              </Link>
+            </div>
+            
+            <Link 
+              href="/login" 
+              className="text-slate-200 hover:text-white font-medium transition-colors mt-2"
+            >
+              Already have an account? Log in
+            </Link>
+          </div>
+
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-white/10 py-6 text-center mt-auto bg-slate-900/50 backdrop-blur-md">
+        <p className="text-slate-300 text-sm">
+          &copy; {new Date().getFullYear()} Locum MVP. Built for South African Healthcare.
+        </p>
+      </footer>
+    </div>
   );
 }

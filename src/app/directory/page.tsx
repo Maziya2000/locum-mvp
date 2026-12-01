@@ -1,42 +1,115 @@
 import { db } from "@/prisma/db";
 import Link from "next/link";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { calculateDistance } from "@/lib/geo";
 
-// Force Next.js to fetch fresh data every time
 export const dynamic = "force-dynamic";
 
-export default async function DirectoryPage() {
-  // Fetch ONLY professionals who have been verified
-  const professionals = await db.orm.public.ProfessionalProfile
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ profession?: string; city?: string }>;
+}) {
+  const params = await searchParams;
+  const searchProfession = params.profession || "";
+  const searchCity = params.city || "";
+
+  // 1. Get the logged-in Provider's location
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: { getAll() { return cookieStore.getAll(); }, setAll() {} } }
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  let providerLat = null;
+  let providerLng = null;
+
+  if (user && user.email) {
+    const dbUser = await db.orm.public.User.where({ email: user.email }).first();
+    if (dbUser && dbUser.role === "PROVIDER") {
+      const providerProfile = await db.orm.public.ProviderProfile.where({ userId: dbUser.id }).first();
+      if (providerProfile) {
+        providerLat = providerProfile.latitude;
+        providerLng = providerProfile.longitude;
+      }
+    }
+  }
+
+  // 2. Fetch professionals
+  const allProfessionals = await db.orm.public.ProfessionalProfile
     .where({ status: "VERIFIED" })
     .all();
+  
+  // 3. Filter by search AND distance
+  const filteredProfessionals = allProfessionals.filter((prof) => {
+    const matchesProfession = searchProfession ? prof.profession.toLowerCase().includes(searchProfession.toLowerCase()) : true;
+    const matchesCity = searchCity ? prof.city.toLowerCase().includes(searchCity.toLowerCase()) : true;
+    
+    // Distance check (only if we have the Provider's location and the Professional's location)
+    let isWithinRadius = true;
+    if (providerLat && providerLng && prof.latitude && prof.longitude) {
+      const distance = calculateDistance(providerLat, providerLng, prof.latitude, prof.longitude);
+      const radius = prof.travelRadiusKm || 20; // Default to 20km if not set
+      isWithinRadius = distance <= radius;
+    }
+
+    return matchesProfession && matchesCity && isWithinRadius;
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         
         {/* Header Section */}
-        <div className="flex justify-between items-end mb-10 border-b border-slate-200 pb-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-slate-200 pb-6 gap-4">
           <div>
             <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">Find a Professional</h1>
             <p className="mt-2 text-lg text-slate-600">Browse verified healthcare professionals available for locum work.</p>
+            {providerLat && (
+               <p className="text-sm text-green-600 mt-2 font-medium">✓ Showing professionals who travel to your area</p>
+            )}
           </div>
-          <Link 
-            href="/register" 
-            className="hidden sm:inline-flex bg-blue-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-          >
-            Join the Network
-          </Link>
         </div>
 
+        {/* Search Bar */}
+        <form className="mb-8 flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+          <div className="flex-1">
+            <input 
+              type="text" 
+              name="profession" 
+              defaultValue={searchProfession}
+              placeholder="Search by profession (e.g. Occupational Therapist)" 
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+          <div className="flex-1">
+            <input 
+              type="text" 
+              name="city" 
+              defaultValue={searchCity}
+              placeholder="Search by city (e.g. Johannesburg)" 
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+          <button type="submit" className="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-slate-800 transition-colors">
+            Search
+          </button>
+        </form>
+
         {/* Directory Grid */}
-        {professionals.length === 0 ? (
+        {filteredProfessionals.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-slate-100">
-            <p className="text-xl text-slate-500">No verified professionals yet.</p>
-            <p className="text-slate-400 mt-2">Go to the Admin Dashboard to verify some profiles!</p>
+            <p className="text-xl text-slate-500">No professionals match your search or travel radius.</p>
+            <Link href="/directory" className="text-blue-600 hover:underline mt-4 inline-block font-medium">
+              Clear filters
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {professionals.map((prof) => (
+            {filteredProfessionals.map((prof) => (
               <div key={prof.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col hover:shadow-md transition-shadow">
                 
                 <div className="flex justify-between items-start mb-4">
@@ -53,6 +126,9 @@ export default async function DirectoryPage() {
                 <div className="space-y-2 mb-6 flex-grow">
                   <p className="text-slate-600 text-sm flex items-center gap-2">
                     <span className="font-semibold text-slate-700">Location:</span> {prof.suburb}, {prof.city}
+                  </p>
+                  <p className="text-slate-600 text-sm flex items-center gap-2">
+                    <span className="font-semibold text-slate-700">Travels up to:</span> {prof.travelRadiusKm || 20} km
                   </p>
                   <p className="text-slate-600 text-sm flex items-center gap-2">
                     <span className="font-semibold text-slate-700">Council:</span> {prof.council} (Reg: {prof.registrationNo})

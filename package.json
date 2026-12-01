@@ -20,7 +20,8 @@
     "pg": "^8.23.1",
     "postcss": "^8.5.33",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "@prisma/cli-engine": "^0.10.4",

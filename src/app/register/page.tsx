@@ -2,8 +2,8 @@ import { db } from "@/prisma/db";
 import { redirect } from "next/navigation";
 import RegisterForm from "./RegisterForm";
 import { createClient } from "@supabase/supabase-js";
+import { geocodeAddress } from "@/lib/geo";
 
-// Initialize Supabase Admin Client to handle the file upload
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -14,6 +14,7 @@ export default async function RegisterPage() {
     "use server";
 
     const email = formData.get("email") as string;
+    const password = formData.get("password") as string || "Password123!"; // Fallback for test
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) throw new Error("Please provide a valid email address.");
 
@@ -23,37 +24,45 @@ export default async function RegisterPage() {
     }
 
     const flexibleRate = formData.get("flexibleRate") === "on";
+    const suburb = formData.get("suburb") as string;
+    const city = formData.get("city") as string;
 
-    // --- Handle the File Upload to Supabase ---
+    // 1. Geocode the location
+    const coords = await geocodeAddress(suburb, city);
+
+    // 2. Handle File Upload
     const file = formData.get("certificate") as File;
-    let documentUrl = "https://example.com/cert.pdf"; // Fallback
+    let documentUrl = "https://example.com/cert.pdf"; 
 
     if (file && file.size > 0) {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      const safeExt = fileExt ? fileExt.replace(/[^a-zA-Z0-9]/g, '') : 'pdf';
+      const fileName = `${crypto.randomUUID()}.${safeExt}`;
       
-      // Upload the file to the 'certificates' bucket
-      const { error } = await supabaseAdmin.storage
-        .from('certificates')
-        .upload(fileName, file);
+      const { error } = await supabaseAdmin.storage.from('certificates').upload(fileName, file);
+      if (error) throw new Error("Failed to upload certificate.");
 
-      if (error) {
-        console.error("Upload Error:", error);
-        throw new Error("Failed to upload certificate. Please try again.");
-      }
-
-      // Get the public URL of the uploaded file
-      const { data: publicUrlData } = supabaseAdmin.storage
-        .from('certificates')
-        .getPublicUrl(fileName);
-        
+      const { data: publicUrlData } = supabaseAdmin.storage.from('certificates').getPublicUrl(fileName);
       documentUrl = publicUrlData.publicUrl;
     }
-    // ------------------------------------------
 
+    // 3. Create Database Records
+    const existingUser = await db.orm.public.User.where({ email: email }).first();
+    if (existingUser) throw new Error("A user with this email already exists.");
+
+    // Create the Auth user in Supabase first
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true, // Auto confirm for testing purposes
+    });
+
+    if (authError) throw new Error("Failed to create login: " + authError.message);
+
+    // Create the Prisma User using the real Supabase Auth ID
     const user = await db.orm.public.User.create({
       email: email,
-      authId: crypto.randomUUID(),
+      authId: authData.user.id,
       role: "PROFESSIONAL",
     });
 
@@ -65,16 +74,18 @@ export default async function RegisterPage() {
       council: formData.get("council") as any,
       registrationNo: formData.get("registrationNo") as string,
       regCategory: formData.get("regCategory") as string,
-      documentUrl: documentUrl, // <-- The real Supabase URL is saved here!
+      documentUrl: documentUrl, 
       qualification: formData.get("qualification") as string,
       yearsExperience: parseInt(formData.get("yearsExperience") as string),
-      suburb: formData.get("suburb") as string,
-      city: formData.get("city") as string,
+      suburb: suburb,
+      city: city,
       hourlyRateZar: parseInt(formData.get("hourlyRateZar") as string),
       flexibleRate: flexibleRate,
+      travelRadiusKm: parseInt(formData.get("travelRadiusKm") as string) || 20,
+      latitude: coords?.lat || null,
+      longitude: coords?.lng || null,
     });
 
-    // FIX: Redirect to the new success page with the green tick!
     redirect("/register-success");
   }
 

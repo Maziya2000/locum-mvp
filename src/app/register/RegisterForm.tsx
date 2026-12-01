@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 
 export default function RegisterForm({ action }: { action: (formData: FormData) => void }) {
   const [profession, setProfession] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
+  const [formData, setFormData] = useState<FormData | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
@@ -39,17 +41,81 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
     setInput("hourlyRateZar", "450");
     setInput("suburb", "Rosebank");
     setInput("city", "Johannesburg");
+    setInput("travelRadiusKm", "25");
 
     const checkbox = form.elements.namedItem("flexibleRate") as HTMLInputElement;
     if (checkbox) checkbox.checked = true;
     
-    // Update React state for the profession dropdown
     setProfession("Occupational Therapist");
   };
 
+  const handleReview = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    setFormData(data);
+    setStep(2);
+  };
+
+  const handleConfirm = async () => {
+    if (formData && action) {
+      await action(formData);
+    }
+  };
+
+  if (step === 2 && formData) {
+    const file = formData.get("certificate") as File;
+    
+    return (
+      <div className="space-y-8">
+        <div className="bg-blue-50 border border-blue-100 p-6 rounded-xl">
+          <h3 className="text-lg font-bold text-blue-900 mb-2">Please review your details</h3>
+          <p className="text-blue-700 text-sm">Make sure everything is correct before submitting to the admin team.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
+          <div><p className="text-sm text-slate-500">Full Name</p><p className="font-semibold text-slate-900">{formData.get("fullName")}</p></div>
+          <div><p className="text-sm text-slate-500">Email Address</p><p className="font-semibold text-slate-900">{formData.get("email")}</p></div>
+          <div><p className="text-sm text-slate-500">Phone Number</p><p className="font-semibold text-slate-900">{formData.get("phone")}</p></div>
+          <div><p className="text-sm text-slate-500">Highest Qualification</p><p className="font-semibold text-slate-900">{formData.get("qualification")}</p></div>
+          <div><p className="text-sm text-slate-500">Profession</p><p className="font-semibold text-slate-900">{formData.get("profession")}</p></div>
+          <div><p className="text-sm text-slate-500">Council</p><p className="font-semibold text-slate-900">{formData.get("council")}</p></div>
+          <div><p className="text-sm text-slate-500">Registration Number</p><p className="font-semibold text-slate-900">{formData.get("registrationNo")}</p></div>
+          <div><p className="text-sm text-slate-500">Registration Category</p><p className="font-semibold text-slate-900">{formData.get("regCategory")}</p></div>
+          <div><p className="text-sm text-slate-500">Years Experience</p><p className="font-semibold text-slate-900">{formData.get("yearsExperience")}</p></div>
+          <div>
+            <p className="text-sm text-slate-500">Hourly Rate</p>
+            <p className="font-semibold text-slate-900">
+              R{formData.get("hourlyRateZar")} 
+              {formData.get("flexibleRate") === "on" && <span className="text-xs text-slate-500 ml-1">(Negotiable)</span>}
+            </p>
+          </div>
+          <div><p className="text-sm text-slate-500">Location</p><p className="font-semibold text-slate-900">{formData.get("suburb")}, {formData.get("city")}</p></div>
+          <div><p className="text-sm text-slate-500">Travel Radius</p><p className="font-semibold text-slate-900">{formData.get("travelRadiusKm")} km</p></div>
+          <div><p className="text-sm text-slate-500">Certificate Attached</p><p className="font-semibold text-green-600 truncate">{file ? file.name : "No file"}</p></div>
+        </div>
+
+        <div className="flex gap-4 pt-4 border-t border-slate-200">
+          <button 
+            type="button" 
+            onClick={() => setStep(1)}
+            className="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-50 transition-colors"
+          >
+            Edit Details
+          </button>
+          <button 
+            type="button" 
+            onClick={handleConfirm}
+            className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"
+          >
+            Confirm & Submit
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative">
-      {/* Magic Fill Button */}
       <div className="absolute top-0 right-0 -mt-16">
         <button
           type="button"
@@ -60,7 +126,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
         </button>
       </div>
 
-      <form ref={formRef} action={action} className="space-y-8">
+      <form ref={formRef} onSubmit={handleReview} className="space-y-8">
         {/* Section 1: Personal Details */}
         <div>
           <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">1. Personal Details</h3>
@@ -82,7 +148,6 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
               <input required name="qualification" type="text" className={inputClass} placeholder="BSc Occupational Therapy" />
             </div>
             
-            {/* THIS IS THE UPLOAD BOX */}
             <div className="md:col-span-2">
               <label className={labelClass}>Upload HPCSA/SANC Certificate (PDF or Image)</label>
               <input 
@@ -157,6 +222,10 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
               </label>
             </div>
             <div>
+              <label className={labelClass}>Travel Radius (km)</label>
+              <input required name="travelRadiusKm" type="number" min="1" defaultValue="20" className={inputClass} placeholder="20" />
+            </div>
+            <div>
               <label className={labelClass}>Suburb</label>
               <input required name="suburb" type="text" className={inputClass} placeholder="Rosebank" />
             </div>
@@ -173,7 +242,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
             type="submit" 
             className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all cursor-pointer"
           >
-            Submit Profile for Verification
+            Review Details
           </button>
         </div>
       </form>

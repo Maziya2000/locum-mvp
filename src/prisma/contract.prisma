@@ -63,6 +63,8 @@ model ProfessionalProfile {
   suburb            String
   city              String
   travelRadiusKm    Int?
+  latitude          Float?
+  longitude         Float?
   hourlyRateZar     Int
   flexibleRate      Boolean            @default(false)
   bio               String?
@@ -89,6 +91,8 @@ model ProviderProfile {
   practiceNumber  String?
   suburb          String
   city            String
+  latitude        Float?
+  longitude       Float?
   createdAt       DateTime @onCreate(now())
   updatedAt       DateTime @onCreate(now()) @onUpdate(now())
 
