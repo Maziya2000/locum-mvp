@@ -7,7 +7,7 @@ export default function LandingPage() {
       {/* 1. THE BACKGROUND IMAGE */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+        style={{ backgroundImage: "url('/hero-bg.png')" }}
       >
         {/* 2. THE DARK OVERLAY & GRADIENTS (Makes text pop) */}
         <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px]"></div>
