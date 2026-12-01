@@ -14,7 +14,8 @@ export default async function RegisterPage() {
     "use server";
 
     const email = formData.get("email") as string;
-    const password = formData.get("password") as string || "Password123!"; // Fallback for test
+    const password = formData.get("password") as string;
+    
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) throw new Error("Please provide a valid email address.");
 
@@ -27,10 +28,8 @@ export default async function RegisterPage() {
     const suburb = formData.get("suburb") as string;
     const city = formData.get("city") as string;
 
-    // 1. Geocode the location
     const coords = await geocodeAddress(suburb, city);
 
-    // 2. Handle File Upload
     const file = formData.get("certificate") as File;
     let documentUrl = "https://example.com/cert.pdf"; 
 
@@ -46,20 +45,19 @@ export default async function RegisterPage() {
       documentUrl = publicUrlData.publicUrl;
     }
 
-    // 3. Create Database Records
     const existingUser = await db.orm.public.User.where({ email: email }).first();
     if (existingUser) throw new Error("A user with this email already exists.");
 
-    // Create the Auth user in Supabase first
+    // Use the actual password from the form, NOT the hardcoded one
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
-      email_confirm: true, // Auto confirm for testing purposes
+      email_confirm: false, // Set to false so Supabase actually sends the verification email
     });
 
     if (authError) throw new Error("Failed to create login: " + authError.message);
+    if (!authData || !authData.user) throw new Error("Failed to create auth user");
 
-    // Create the Prisma User using the real Supabase Auth ID
     const user = await db.orm.public.User.create({
       email: email,
       authId: authData.user.id,

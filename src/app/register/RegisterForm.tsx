@@ -6,6 +6,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
   const [profession, setProfession] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<FormData | null>(null);
+  const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
@@ -42,6 +43,8 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
     setInput("suburb", "Rosebank");
     setInput("city", "Johannesburg");
     setInput("travelRadiusKm", "25");
+    setInput("password", "Password123!");
+    setInput("confirmPassword", "Password123!");
 
     const checkbox = form.elements.namedItem("flexibleRate") as HTMLInputElement;
     if (checkbox) checkbox.checked = true;
@@ -51,7 +54,22 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
 
   const handleReview = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
     const data = new FormData(e.currentTarget);
+    
+    const password = data.get("password") as string;
+    const confirmPassword = data.get("confirmPassword") as string;
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match. Please try again.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+
     setFormData(data);
     setStep(2);
   };
@@ -127,6 +145,12 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
       </div>
 
       <form ref={formRef} onSubmit={handleReview} className="space-y-8">
+        {error && (
+          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center font-medium">
+            {error}
+          </div>
+        )}
+
         <div>
           <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">1. Personal Details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -137,6 +161,14 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
             <div>
               <label className={labelClass}>Email Address</label>
               <input required name="email" type="email" className={inputClass} placeholder="thandeka@example.com" />
+            </div>
+            <div>
+              <label className={labelClass}>Create Password</label>
+              <input required name="password" type="password" minLength={6} className={inputClass} placeholder="••••••••" />
+            </div>
+            <div>
+              <label className={labelClass}>Confirm Password</label>
+              <input required name="confirmPassword" type="password" minLength={6} className={inputClass} placeholder="••••••••" />
             </div>
             <div>
               <label className={labelClass}>Phone Number</label>

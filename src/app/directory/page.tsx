@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { calculateDistance } from "@/lib/geo";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,6 @@ export default async function DirectoryPage({
   const searchProfession = params.profession || "";
   const searchCity = params.city || "";
 
-  // 1. Get the logged-in Provider's location
   const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,35 +24,40 @@ export default async function DirectoryPage({
   );
 
   const { data: { user } } = await supabase.auth.getUser();
+  
+  // Security Lock: If not logged in, kick them to login
+  if (!user || !user.email) {
+    redirect("/login");
+  }
+
   let providerLat = null;
   let providerLng = null;
 
-  if (user && user.email) {
-    const dbUser = await db.orm.public.User.where({ email: user.email }).first();
-    if (dbUser && dbUser.role === "PROVIDER") {
-      const providerProfile = await db.orm.public.ProviderProfile.where({ userId: dbUser.id }).first();
-      if (providerProfile) {
-        providerLat = providerProfile.latitude;
-        providerLng = providerProfile.longitude;
-      }
+  const dbUser = await db.orm.public.User.where({ email: user.email }).first();
+  if (dbUser) {
+    if (dbUser.role !== "PROVIDER") {
+       // Optional: If a professional tries to access the directory, kick them to their dashboard
+       redirect("/professional/dashboard");
+    }
+    const providerProfile = await db.orm.public.ProviderProfile.where({ userId: dbUser.id }).first();
+    if (providerProfile) {
+      providerLat = providerProfile.latitude;
+      providerLng = providerProfile.longitude;
     }
   }
 
-  // 2. Fetch professionals
   const allProfessionals = await db.orm.public.ProfessionalProfile
     .where({ status: "VERIFIED" })
     .all();
   
-  // 3. Filter by search AND distance
   const filteredProfessionals = allProfessionals.filter((prof) => {
     const matchesProfession = searchProfession ? prof.profession.toLowerCase().includes(searchProfession.toLowerCase()) : true;
     const matchesCity = searchCity ? prof.city.toLowerCase().includes(searchCity.toLowerCase()) : true;
     
-    // Distance check (only if we have the Provider's location and the Professional's location)
     let isWithinRadius = true;
     if (providerLat && providerLng && prof.latitude && prof.longitude) {
       const distance = calculateDistance(providerLat, providerLng, prof.latitude, prof.longitude);
-      const radius = prof.travelRadiusKm || 20; // Default to 20km if not set
+      const radius = prof.travelRadiusKm || 20; 
       isWithinRadius = distance <= radius;
     }
 
@@ -63,7 +68,6 @@ export default async function DirectoryPage({
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-slate-200 pb-6 gap-4">
           <div>
             <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">Find a Professional</h1>
@@ -74,7 +78,6 @@ export default async function DirectoryPage({
           </div>
         </div>
 
-        {/* Search Bar */}
         <form className="mb-8 flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
           <div className="flex-1">
             <input 
@@ -99,7 +102,6 @@ export default async function DirectoryPage({
           </button>
         </form>
 
-        {/* Directory Grid */}
         {filteredProfessionals.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-slate-100">
             <p className="text-xl text-slate-500">No professionals match your search or travel radius.</p>
