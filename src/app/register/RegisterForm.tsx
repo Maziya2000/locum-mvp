@@ -134,15 +134,18 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
 
   return (
     <div className="relative">
-      <div className="absolute top-0 right-0 -mt-16">
-        <button
-          type="button"
-          onClick={fillRandomData}
-          className="bg-purple-100 text-purple-700 hover:bg-purple-200 px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center gap-2"
-        >
-          ✨ Magic Test Fill
-        </button>
-      </div>
+      {/* MAGIC TEST FILL BUTTON - ONLY SHOWS IN LOCAL DEVELOPMENT */}
+      {process.env.NODE_ENV === "development" && (
+        <div className="absolute top-0 right-0 -mt-16">
+          <button
+            type="button"
+            onClick={fillRandomData}
+            className="bg-purple-100 text-purple-700 hover:bg-purple-200 px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center gap-2"
+          >
+            ✨ Magic Test Fill
+          </button>
+        </div>
+      )}
 
       <form ref={formRef} onSubmit={handleReview} className="space-y-8">
         {error && (
