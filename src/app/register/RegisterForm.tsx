@@ -73,24 +73,24 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
-          <div><p className="text-sm text-slate-500">Full Name</p><p className="font-semibold text-slate-900">{formData.get("fullName")}</p></div>
-          <div><p className="text-sm text-slate-500">Email Address</p><p className="font-semibold text-slate-900">{formData.get("email")}</p></div>
-          <div><p className="text-sm text-slate-500">Phone Number</p><p className="font-semibold text-slate-900">{formData.get("phone")}</p></div>
-          <div><p className="text-sm text-slate-500">Highest Qualification</p><p className="font-semibold text-slate-900">{formData.get("qualification")}</p></div>
-          <div><p className="text-sm text-slate-500">Profession</p><p className="font-semibold text-slate-900">{formData.get("profession")}</p></div>
-          <div><p className="text-sm text-slate-500">Council</p><p className="font-semibold text-slate-900">{formData.get("council")}</p></div>
-          <div><p className="text-sm text-slate-500">Registration Number</p><p className="font-semibold text-slate-900">{formData.get("registrationNo")}</p></div>
-          <div><p className="text-sm text-slate-500">Registration Category</p><p className="font-semibold text-slate-900">{formData.get("regCategory")}</p></div>
-          <div><p className="text-sm text-slate-500">Years Experience</p><p className="font-semibold text-slate-900">{formData.get("yearsExperience")}</p></div>
+          <div><p className="text-sm text-slate-500">Full Name</p><p className="font-semibold text-slate-900">{formData.get("fullName") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Email Address</p><p className="font-semibold text-slate-900">{formData.get("email") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Phone Number</p><p className="font-semibold text-slate-900">{formData.get("phone") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Highest Qualification</p><p className="font-semibold text-slate-900">{formData.get("qualification") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Profession</p><p className="font-semibold text-slate-900">{formData.get("profession") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Council</p><p className="font-semibold text-slate-900">{formData.get("council") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Registration Number</p><p className="font-semibold text-slate-900">{formData.get("registrationNo") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Registration Category</p><p className="font-semibold text-slate-900">{formData.get("regCategory") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Years Experience</p><p className="font-semibold text-slate-900">{formData.get("yearsExperience") as string}</p></div>
           <div>
             <p className="text-sm text-slate-500">Hourly Rate</p>
             <p className="font-semibold text-slate-900">
-              R{formData.get("hourlyRateZar")} 
+              R{formData.get("hourlyRateZar") as string} 
               {formData.get("flexibleRate") === "on" && <span className="text-xs text-slate-500 ml-1">(Negotiable)</span>}
             </p>
           </div>
-          <div><p className="text-sm text-slate-500">Location</p><p className="font-semibold text-slate-900">{formData.get("suburb")}, {formData.get("city")}</p></div>
-          <div><p className="text-sm text-slate-500">Travel Radius</p><p className="font-semibold text-slate-900">{formData.get("travelRadiusKm")} km</p></div>
+          <div><p className="text-sm text-slate-500">Location</p><p className="font-semibold text-slate-900">{formData.get("suburb") as string}, {formData.get("city") as string}</p></div>
+          <div><p className="text-sm text-slate-500">Travel Radius</p><p className="font-semibold text-slate-900">{formData.get("travelRadiusKm") as string} km</p></div>
           <div><p className="text-sm text-slate-500">Certificate Attached</p><p className="font-semibold text-green-600 truncate">{file ? file.name : "No file"}</p></div>
         </div>
 
@@ -127,7 +127,6 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
       </div>
 
       <form ref={formRef} onSubmit={handleReview} className="space-y-8">
-        {/* Section 1: Personal Details */}
         <div>
           <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">1. Personal Details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -161,7 +160,6 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           </div>
         </div>
 
-        {/* Section 2: Professional Details */}
         <div>
           <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">2. Professional Registration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -208,14 +206,12 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           </div>
         </div>
 
-        {/* Section 3: Rates & Location */}
         <div>
           <h3 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-2 mb-4">3. Rates & Location</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelClass}>Hourly Rate (ZAR)</label>
               <input required name="hourlyRateZar" type="number" min="0" className={inputClass} placeholder="450" />
-              
               <label className="flex items-center mt-3 space-x-2 cursor-pointer">
                 <input type="checkbox" name="flexibleRate" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
                 <span className="text-sm text-slate-600">Open to rate negotiation</span>
@@ -236,7 +232,6 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           </div>
         </div>
 
-        {/* Submit Button */}
         <div className="pt-6 border-t border-slate-200">
           <button 
             type="submit" 

@@ -26,7 +26,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-  let providerProfile = null;
+  let providerProfile: any = null; // FIX: Added 'any' here
 
   if (user && user.email) {
     const dbUser = await db.orm.public.User.where({ email: user.email }).first();
@@ -75,7 +75,6 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       notes: "Please contact me to confirm details.",
     });
 
-    // --- FIXED EMAIL LOGIC ---
     console.log("--- STARTING EMAIL PROCESS ---");
     const profUser = await db.orm.public.User.where({ id: professional!.userId }).first();
     

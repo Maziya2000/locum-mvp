@@ -34,10 +34,9 @@ export default async function ProfessionalDashboard() {
 
   const bookings = await db.orm.public.Booking.where({ professionalId: profile.id }).all() as any;
   const providers = await db.orm.public.ProviderProfile.all() as any;
-  const users = await db.orm.public.User.all() as any; // Fetch users to find provider emails
+  const users = await db.orm.public.User.all() as any; 
   const availability = await db.orm.public.Availability.where({ professionalId: profile.id }).all() as any;
 
-  // Map providers to bookings and attach their emails
   const populatedBookings = bookings.map((booking: any) => {
     const provider = providers.find((p: any) => p.id === booking.providerId);
     const providerUser = users.find((u: any) => u.id === provider?.userId);
@@ -58,7 +57,8 @@ export default async function ProfessionalDashboard() {
       
     if (newStatus === "ACCEPTED" && providerEmail) {
       console.log("--- SENDING ACCEPTANCE EMAIL TO PRACTICE ---");
-      await sendBookingAcceptedEmail(providerEmail, practiceName, profile.fullName, date);
+      // FIX: Added '!' to profile
+      await sendBookingAcceptedEmail(providerEmail, practiceName, profile!.fullName, date);
     }
 
     revalidatePath(`/professional/dashboard`);
@@ -71,7 +71,8 @@ export default async function ProfessionalDashboard() {
 
     try {
       await db.orm.public.Availability.create({
-        professionalId: profile.id,
+        // FIX: Added '!' to profile
+        professionalId: profile!.id,
         date: date,
         timeSlot: timeSlot,
       });
@@ -91,7 +92,6 @@ export default async function ProfessionalDashboard() {
           <p className="text-slate-600 mt-2">{profile.profession} • {profile.city}</p>
         </div>
 
-        {/* Availability Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 mb-8">
           <h2 className="text-2xl font-bold text-slate-900 mb-4">Manage Availability</h2>
           <form action={addAvailability} className="flex flex-col sm:flex-row items-end gap-4 mb-6">
