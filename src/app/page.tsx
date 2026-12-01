@@ -4,11 +4,15 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-slate-950">
       
-      {/* Premium Gradient Background */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/30 blur-[120px]"></div>
-        <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/30 blur-[120px]"></div>
-        <div className="absolute top-[20%] right-[20%] w-[30%] h-[30%] rounded-full bg-teal-500/20 blur-[100px]"></div>
+      {/* 1. THE BACKGROUND IMAGE */}
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+      >
+        {/* 2. THE DARK OVERLAY & GRADIENTS (Makes text pop) */}
+        <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px]"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/20 blur-[120px]"></div>
+        <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/20 blur-[120px]"></div>
       </div>
 
       <main className="flex-grow flex items-center justify-center relative z-10 pt-20 pb-12">
@@ -19,11 +23,11 @@ export default function LandingPage() {
             South Africa's Premium Locum Network
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-8 leading-tight">
+          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-8 leading-tight drop-shadow-2xl">
             Connecting <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Healthcare</span><br className="hidden md:block" /> Professionals
           </h1>
           
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-slate-400 mb-14">
+          <p className="mt-4 max-w-2xl mx-auto text-xl text-slate-300 mb-14 drop-shadow-lg">
             The premium locum marketplace bridging the gap between healthcare professionals and top-tier medical practices.
           </p>
 
@@ -59,8 +63,8 @@ export default function LandingPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-slate-800 py-6 text-center mt-auto">
-        <p className="text-slate-500 text-sm">
+      <footer className="relative z-10 border-t border-slate-800/50 py-6 text-center mt-auto backdrop-blur-md">
+        <p className="text-slate-400 text-sm">
           &copy; {new Date().getFullYear()} Locum MVP. Built for South African Healthcare.
         </p>
       </footer>

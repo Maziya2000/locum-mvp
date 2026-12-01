@@ -12,7 +12,6 @@ export default function NavbarClient({ user, role }: { user: boolean, role: stri
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           
-          {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
             <Link href="/" className="flex items-center gap-2">
               <img src="/logo.png" alt="Logo" className="h-8 w-auto object-contain" />
@@ -22,9 +21,12 @@ export default function NavbarClient({ user, role }: { user: boolean, role: stri
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
           <div className="hidden sm:flex space-x-6 items-center">
-            <Link href="/directory" className="text-slate-300 hover:text-white transition-colors font-medium">Find Professionals</Link>
+            {/* Only show Find Professionals to logged-in Practices */}
+            {user && role === "PROVIDER" && (
+               <Link href="/directory" className="text-slate-300 hover:text-white transition-colors font-medium">Find Professionals</Link>
+            )}
+            
             {user ? (
               <>
                 {role === "ADMIN" && <Link href="/admin" className="text-slate-300 hover:text-white font-medium">Admin</Link>}
@@ -40,7 +42,6 @@ export default function NavbarClient({ user, role }: { user: boolean, role: stri
             )}
           </div>
 
-          {/* Mobile Menu Button (Hamburger) */}
           <div className="flex sm:hidden items-center">
             <button onClick={() => setIsOpen(!isOpen)} className="text-slate-300 hover:text-white focus:outline-none">
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -55,11 +56,12 @@ export default function NavbarClient({ user, role }: { user: boolean, role: stri
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
       {isOpen && (
         <div className="sm:hidden bg-slate-800 border-t border-slate-700">
           <div className="px-2 pt-2 pb-3 space-y-1">
-            <Link href="/directory" className="block px-3 py-2 text-slate-300 hover:text-white font-medium">Find Professionals</Link>
+            {user && role === "PROVIDER" && (
+              <Link href="/directory" className="block px-3 py-2 text-slate-300 hover:text-white font-medium">Find Professionals</Link>
+            )}
             {user ? (
               <>
                 {role === "ADMIN" && <Link href="/admin" className="block px-3 py-2 text-slate-300 hover:text-white font-medium">Admin</Link>}
