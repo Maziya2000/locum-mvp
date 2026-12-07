@@ -2,11 +2,12 @@
 
 import { useState, useRef } from "react";
 
-export default function RegisterForm({ action }: { action: (formData: FormData) => void }) {
+export default function RegisterForm({ action }: { action: (formData: FormData) => Promise<void> }) {
   const [profession, setProfession] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<FormData | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
@@ -74,11 +75,23 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
     setStep(2);
   };
 
+  // --- FIX: Added try/catch and loading state ---
   const handleConfirm = async () => {
-    if (formData && action) {
+    if (!formData || !action) return;
+    
+    setLoading(true);
+    setError("");
+
+    try {
       await action(formData);
+    } catch (err: any) {
+      // If the server action crashes, show the error instead of failing silently
+      setError(err.message || "Something went wrong during submission. Please try again.");
+      setLoading(false);
     }
   };
+
+  const getVal = (key: string) => formData ? (formData.get(key) as string) : "";
 
   if (step === 2 && formData) {
     const file = formData.get("certificate") as File;
@@ -89,6 +102,12 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           <h3 className="text-lg font-bold text-blue-900 mb-2">Please review your details</h3>
           <p className="text-blue-700 text-sm">Make sure everything is correct before submitting to the admin team.</p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm text-center font-medium border border-red-100">
+            {error}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
           <div><p className="text-sm text-slate-500">Full Name</p><p className="font-semibold text-slate-900">{formData.get("fullName") as string}</p></div>
@@ -116,16 +135,18 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           <button 
             type="button" 
             onClick={() => setStep(1)}
-            className="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-50 transition-colors"
+            disabled={loading}
+            className="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-50 transition-colors disabled:opacity-50"
           >
             Edit Details
           </button>
           <button 
             type="button" 
             onClick={handleConfirm}
-            className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            disabled={loading}
+            className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:bg-slate-400"
           >
-            Confirm & Submit
+            {loading ? "Submitting..." : "Confirm & Submit"}
           </button>
         </div>
       </div>
@@ -134,14 +155,9 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
 
   return (
     <div className="relative">
-      {/* MAGIC TEST FILL BUTTON - ONLY SHOWS IN LOCAL DEVELOPMENT */}
       {process.env.NODE_ENV === "development" && (
         <div className="absolute top-0 right-0 -mt-16">
-          <button
-            type="button"
-            onClick={fillRandomData}
-            className="bg-purple-100 text-purple-700 hover:bg-purple-200 px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center gap-2"
-          >
+          <button type="button" onClick={fillRandomData} className="bg-purple-100 text-purple-700 hover:bg-purple-200 px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center gap-2">
             ✨ Magic Test Fill
           </button>
         </div>
@@ -159,38 +175,33 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelClass}>Full Name</label>
-              <input required name="fullName" type="text" className={inputClass} placeholder="Thandeka Mokoena" />
+              <input required name="fullName" type="text" defaultValue={getVal("fullName")} className={inputClass} placeholder="Thandeka Mokoena" />
             </div>
             <div>
               <label className={labelClass}>Email Address</label>
-              <input required name="email" type="email" className={inputClass} placeholder="thandeka@example.com" />
+              <input required name="email" type="email" defaultValue={getVal("email")} className={inputClass} placeholder="thandeka@example.com" />
             </div>
             <div>
               <label className={labelClass}>Create Password</label>
-              <input required name="password" type="password" minLength={6} className={inputClass} placeholder="••••••••" />
+              <input required name="password" type="password" minLength={6} defaultValue={getVal("password")} className={inputClass} placeholder="••••••••" />
             </div>
             <div>
               <label className={labelClass}>Confirm Password</label>
-              <input required name="confirmPassword" type="password" minLength={6} className={inputClass} placeholder="••••••••" />
+              <input required name="confirmPassword" type="password" minLength={6} defaultValue={getVal("confirmPassword")} className={inputClass} placeholder="••••••••" />
             </div>
             <div>
               <label className={labelClass}>Phone Number</label>
-              <input required name="phone" type="tel" className={inputClass} placeholder="082 123 4567" />
+              <input required name="phone" type="tel" defaultValue={getVal("phone")} className={inputClass} placeholder="082 123 4567" />
             </div>
             <div>
               <label className={labelClass}>Highest Qualification</label>
-              <input required name="qualification" type="text" className={inputClass} placeholder="BSc Occupational Therapy" />
+              <input required name="qualification" type="text" defaultValue={getVal("qualification")} className={inputClass} placeholder="BSc Occupational Therapy" />
             </div>
             
             <div className="md:col-span-2">
               <label className={labelClass}>Upload HPCSA/SANC Certificate (PDF or Image)</label>
-              <input 
-                required 
-                name="certificate" 
-                type="file" 
-                accept=".pdf, image/*"
-                className="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors" 
-              />
+              <input required name="certificate" type="file" accept=".pdf, image/*" className="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors" />
+              {formData && <p className="text-xs text-slate-500 mt-1">Note: If you edited details, you may need to re-select your file.</p>}
             </div>
           </div>
         </div>
@@ -200,11 +211,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelClass}>Profession</label>
-              <select 
-                required name="profession" className={inputClass}
-                onChange={(e) => setProfession(e.target.value)}
-                value={profession}
-              >
+              <select required name="profession" className={inputClass} onChange={(e) => setProfession(e.target.value)} defaultValue={getVal("profession")}>
                 <option value="">Select profession...</option>
                 <option value="Occupational Therapist">Occupational Therapist</option>
                 <option value="Physiotherapist">Physiotherapist</option>
@@ -214,13 +221,13 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
                 <option value="Oral Hygienist">Oral Hygienist</option>
                 <option value="Other">Other (Please specify)</option>
               </select>
-              {profession === "Other" && (
-                <input required name="customProfession" type="text" className={`${inputClass} mt-2`} placeholder="Type your profession..." />
+              {(profession === "Other" || getVal("profession") === "Other") && (
+                <input required name="customProfession" type="text" defaultValue={getVal("customProfession")} className={`${inputClass} mt-2`} placeholder="Type your profession..." />
               )}
             </div>
             <div>
               <label className={labelClass}>Council</label>
-              <select required name="council" className={inputClass}>
+              <select required name="council" defaultValue={getVal("council")} className={inputClass}>
                 <option value="HPCSA">HPCSA</option>
                 <option value="SANC">SANC</option>
                 <option value="SAPC">SAPC</option>
@@ -228,15 +235,15 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
             </div>
             <div>
               <label className={labelClass}>Registration Number</label>
-              <input required name="registrationNo" type="text" className={inputClass} placeholder="OT12345" />
+              <input required name="registrationNo" type="text" defaultValue={getVal("registrationNo")} className={inputClass} placeholder="OT12345" />
             </div>
             <div>
               <label className={labelClass}>Registration Category</label>
-              <input required name="regCategory" type="text" className={inputClass} placeholder="Independent Practice" />
+              <input required name="regCategory" type="text" defaultValue={getVal("regCategory")} className={inputClass} placeholder="Independent Practice" />
             </div>
             <div>
               <label className={labelClass}>Years of Experience</label>
-              <input required name="yearsExperience" type="number" min="0" className={inputClass} placeholder="2" />
+              <input required name="yearsExperience" type="number" min="0" defaultValue={getVal("yearsExperience")} className={inputClass} placeholder="2" />
             </div>
           </div>
         </div>
@@ -246,32 +253,29 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelClass}>Hourly Rate (ZAR)</label>
-              <input required name="hourlyRateZar" type="number" min="0" className={inputClass} placeholder="450" />
+              <input required name="hourlyRateZar" type="number" min="0" defaultValue={getVal("hourlyRateZar")} className={inputClass} placeholder="450" />
               <label className="flex items-center mt-3 space-x-2 cursor-pointer">
-                <input type="checkbox" name="flexibleRate" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <input type="checkbox" name="flexibleRate" defaultChecked={formData?.get("flexibleRate") === "on"} className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
                 <span className="text-sm text-slate-600">Open to rate negotiation</span>
               </label>
             </div>
             <div>
               <label className={labelClass}>Travel Radius (km)</label>
-              <input required name="travelRadiusKm" type="number" min="1" defaultValue="20" className={inputClass} placeholder="20" />
+              <input required name="travelRadiusKm" type="number" min="1" defaultValue={getVal("travelRadiusKm") || "20"} className={inputClass} placeholder="20" />
             </div>
             <div>
               <label className={labelClass}>Suburb</label>
-              <input required name="suburb" type="text" className={inputClass} placeholder="Rosebank" />
+              <input required name="suburb" type="text" defaultValue={getVal("suburb")} className={inputClass} placeholder="Rosebank" />
             </div>
             <div>
               <label className={labelClass}>City</label>
-              <input required name="city" type="text" className={inputClass} placeholder="Johannesburg" />
+              <input required name="city" type="text" defaultValue={getVal("city")} className={inputClass} placeholder="Johannesburg" />
             </div>
           </div>
         </div>
 
         <div className="pt-6 border-t border-slate-200">
-          <button 
-            type="submit" 
-            className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all cursor-pointer"
-          >
+          <button type="submit" className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all cursor-pointer">
             Review Details
           </button>
         </div>

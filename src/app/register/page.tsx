@@ -13,77 +13,88 @@ export default async function RegisterPage() {
   async function registerProfessional(formData: FormData) {
     "use server";
 
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-    
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) throw new Error("Please provide a valid email address.");
-
-    let profession = formData.get("profession") as string;
-    if (profession === "Other") {
-      profession = formData.get("customProfession") as string;
-    }
-
-    const flexibleRate = formData.get("flexibleRate") === "on";
-    const suburb = formData.get("suburb") as string;
-    const city = formData.get("city") as string;
-
-    const coords = await geocodeAddress(suburb, city);
-
-    const file = formData.get("certificate") as File;
-    let documentUrl = "https://example.com/cert.pdf"; 
-
-    if (file && file.size > 0) {
-      const fileExt = file.name.split('.').pop();
-      const safeExt = fileExt ? fileExt.replace(/[^a-zA-Z0-9]/g, '') : 'pdf';
-      const fileName = `${crypto.randomUUID()}.${safeExt}`;
+    try {
+      const email = formData.get("email") as string;
+      const password = formData.get("password") as string;
       
-      const { error } = await supabaseAdmin.storage.from('certificates').upload(fileName, file);
-      if (error) throw new Error("Failed to upload certificate.");
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) throw new Error("Please provide a valid email address.");
 
-      const { data: publicUrlData } = supabaseAdmin.storage.from('certificates').getPublicUrl(fileName);
-      documentUrl = publicUrlData.publicUrl;
+      let profession = formData.get("profession") as string;
+      if (profession === "Other") {
+        profession = formData.get("customProfession") as string;
+      }
+
+      const flexibleRate = formData.get("flexibleRate") === "on";
+      const suburb = formData.get("suburb") as string;
+      const city = formData.get("city") as string;
+
+      let coords = null;
+      try {
+        coords = await geocodeAddress(suburb, city);
+      } catch(e) {
+        console.log("Geocoding failed silently");
+      }
+
+      const file = formData.get("certificate") as File;
+      let documentUrl = "https://example.com/cert.pdf"; 
+
+      if (file && file.size > 0) {
+        const fileExt = file.name.split('.').pop();
+        const safeExt = fileExt ? fileExt.replace(/[^a-zA-Z0-9]/g, '') : 'pdf';
+        const fileName = `${crypto.randomUUID()}.${safeExt}`;
+        
+        const { error } = await supabaseAdmin.storage.from('certificates').upload(fileName, file);
+        if (error) throw new Error("Failed to upload certificate.");
+
+        const { data: publicUrlData } = supabaseAdmin.storage.from('certificates').getPublicUrl(fileName);
+        documentUrl = publicUrlData.publicUrl;
+      }
+
+      const existingUser = await db.orm.public.User.where({ email: email }).first();
+      if (existingUser) throw new Error("A user with this email already exists.");
+
+      const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true, 
+      });
+
+      if (authError) throw new Error(authError.message);
+      if (!authData || !authData.user) throw new Error("Failed to create auth user");
+
+      const user = await db.orm.public.User.create({
+        email: email,
+        authId: authData.user.id,
+        role: "PROFESSIONAL",
+      });
+
+      await db.orm.public.ProfessionalProfile.create({
+        userId: user.id,
+        fullName: formData.get("fullName") as string,
+        phone: formData.get("phone") as string,
+        profession: profession,
+        council: formData.get("council") as any,
+        registrationNo: formData.get("registrationNo") as string,
+        regCategory: formData.get("regCategory") as string,
+        documentUrl: documentUrl, 
+        qualification: formData.get("qualification") as string,
+        yearsExperience: parseInt(formData.get("yearsExperience") as string),
+        suburb: suburb,
+        city: city,
+        hourlyRateZar: parseInt(formData.get("hourlyRateZar") as string),
+        flexibleRate: flexibleRate,
+        travelRadiusKm: parseInt(formData.get("travelRadiusKm") as string) || 20,
+        latitude: coords?.lat || null,
+        longitude: coords?.lng || null,
+      });
+
+    } catch (error: any) {
+      // If ANY error occurs, send the message back to the client form
+      throw new Error(error.message || "Failed to register.");
     }
 
-    const existingUser = await db.orm.public.User.where({ email: email }).first();
-    if (existingUser) throw new Error("A user with this email already exists.");
-
-    // Use the actual password from the form, NOT the hardcoded one
-    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: false, // Set to false so Supabase actually sends the verification email
-    });
-
-    if (authError) throw new Error("Failed to create login: " + authError.message);
-    if (!authData || !authData.user) throw new Error("Failed to create auth user");
-
-    const user = await db.orm.public.User.create({
-      email: email,
-      authId: authData.user.id,
-      role: "PROFESSIONAL",
-    });
-
-    await db.orm.public.ProfessionalProfile.create({
-      userId: user.id,
-      fullName: formData.get("fullName") as string,
-      phone: formData.get("phone") as string,
-      profession: profession,
-      council: formData.get("council") as any,
-      registrationNo: formData.get("registrationNo") as string,
-      regCategory: formData.get("regCategory") as string,
-      documentUrl: documentUrl, 
-      qualification: formData.get("qualification") as string,
-      yearsExperience: parseInt(formData.get("yearsExperience") as string),
-      suburb: suburb,
-      city: city,
-      hourlyRateZar: parseInt(formData.get("hourlyRateZar") as string),
-      flexibleRate: flexibleRate,
-      travelRadiusKm: parseInt(formData.get("travelRadiusKm") as string) || 20,
-      latitude: coords?.lat || null,
-      longitude: coords?.lng || null,
-    });
-
+    // Only redirect on success
     redirect("/register-success");
   }
 
