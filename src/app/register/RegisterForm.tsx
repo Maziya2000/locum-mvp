@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useRouter } from "next/navigation"; // <-- Added this
 
-export default function RegisterForm({ action }: { action: (formData: FormData) => Promise<void> }) {
+export default function RegisterForm({ action }: { action: (formData: FormData) => Promise<any> }) {
   const [profession, setProfession] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<FormData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter(); // <-- Added this
 
   const inputClass = "block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors sm:text-sm";
   const labelClass = "block text-sm font-semibold text-slate-700 mb-1.5";
@@ -75,7 +77,7 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
     setStep(2);
   };
 
-  // --- FIX: Added try/catch and loading state ---
+  // --- FIXED SUBMIT LOGIC ---
   const handleConfirm = async () => {
     if (!formData || !action) return;
     
@@ -83,9 +85,12 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
     setError("");
 
     try {
+      // 1. Send data to the server
       await action(formData);
+      // 2. If it succeeds, navigate on the frontend!
+      router.push("/register-success");
     } catch (err: any) {
-      // If the server action crashes, show the error instead of failing silently
+      // 3. If it fails, show the error
       setError(err.message || "Something went wrong during submission. Please try again.");
       setLoading(false);
     }
@@ -134,7 +139,10 @@ export default function RegisterForm({ action }: { action: (formData: FormData) 
         <div className="flex gap-4 pt-4 border-t border-slate-200">
           <button 
             type="button" 
-            onClick={() => setStep(1)}
+            onClick={() => {
+              setError(""); 
+              setStep(1);
+            }}
             disabled={loading}
             className="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-50 transition-colors disabled:opacity-50"
           >

@@ -1,5 +1,4 @@
 import { db } from "@/prisma/db";
-import { redirect } from "next/navigation";
 import RegisterForm from "./RegisterForm";
 import { createClient } from "@supabase/supabase-js";
 import { geocodeAddress } from "@/lib/geo";
@@ -89,13 +88,11 @@ export default async function RegisterPage() {
         longitude: coords?.lng || null,
       });
 
+      // Notice there is no redirect() here anymore! We just return successfully.
+
     } catch (error: any) {
-      // If ANY error occurs, send the message back to the client form
       throw new Error(error.message || "Failed to register.");
     }
-
-    // Only redirect on success
-    redirect("/register-success");
   }
 
   return (
