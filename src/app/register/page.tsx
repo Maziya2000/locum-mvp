@@ -17,7 +17,7 @@ export default async function RegisterPage() {
       const password = formData.get("password") as string;
       
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) throw new Error("Please provide a valid email address.");
+      if (!emailRegex.test(email)) return { error: "Please provide a valid email address." };
 
       let profession = formData.get("profession") as string;
       if (profession === "Other") {
@@ -44,14 +44,14 @@ export default async function RegisterPage() {
         const fileName = `${crypto.randomUUID()}.${safeExt}`;
         
         const { error } = await supabaseAdmin.storage.from('certificates').upload(fileName, file);
-        if (error) throw new Error("Failed to upload certificate.");
+        if (error) return { error: "Failed to upload certificate. Please try again." };
 
         const { data: publicUrlData } = supabaseAdmin.storage.from('certificates').getPublicUrl(fileName);
         documentUrl = publicUrlData.publicUrl;
       }
 
       const existingUser = await db.orm.public.User.where({ email: email }).first();
-      if (existingUser) throw new Error("A user with this email already exists.");
+      if (existingUser) return { error: "A user with this email already exists." };
 
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email,
@@ -59,8 +59,8 @@ export default async function RegisterPage() {
         email_confirm: true, 
       });
 
-      if (authError) throw new Error(authError.message);
-      if (!authData || !authData.user) throw new Error("Failed to create auth user");
+      if (authError) return { error: authError.message };
+      if (!authData || !authData.user) return { error: "Failed to create auth user." };
 
       const user = await db.orm.public.User.create({
         email: email,
@@ -88,10 +88,10 @@ export default async function RegisterPage() {
         longitude: coords?.lng || null,
       });
 
-      // Notice there is no redirect() here anymore! We just return successfully.
+      return { success: true };
 
     } catch (error: any) {
-      throw new Error(error.message || "Failed to register.");
+      return { error: error.message || "Failed to register." };
     }
   }
 
